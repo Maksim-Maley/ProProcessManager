@@ -17,6 +17,8 @@ add_executable(${PROJECT_NAME}
     ProProcessManager/SystemMemoryInfo.hpp
     ProProcessManager/MemoryMonitor.hpp
     ProProcessManager/MemoryMonitor.cpp
+    ProProcessManager/CpuMonitor.hpp
+    ProProcessManager/CpuMonitor.cpp
 )
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_20)

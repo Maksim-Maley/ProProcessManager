@@ -42,25 +42,37 @@ void CpuMonitor::Update()
 		hasPreviousMeasurement = true;
 		return;
 	}
-	
-	const std::uint64_t idleDelta = currentTimes.Idle - previousTimes.Idle;
 
-	const std::uint64_t kernelDelta = currentTimes.Kernel - previousTimes.Kernel;
+	std::uint64_t idleDelta, kernelDelta, userDelta;
 
-	const std::uint64_t userDelta = currentTimes.User - previousTimes.User;
+	if (currentTimes.Idle >= previousTimes.Idle && currentTimes.Kernel >= previousTimes.Kernel && currentTimes.User >= previousTimes.User)
+	{
+		idleDelta = currentTimes.Idle - previousTimes.Idle;
+		kernelDelta = currentTimes.Kernel - previousTimes.Kernel;
+		userDelta = currentTimes.User - previousTimes.User;
+		previousTimes = currentTimes;
+	}
+	else
+	{
+		previousTimes = currentTimes;
+		return;
+	}
 
 	const std::uint64_t totalDelta = kernelDelta + userDelta;
-
-	const std::uint64_t busyDelta = totalDelta - idleDelta;
 
 	if (totalDelta == 0)
 	{
 		return;
 	}
 
-	cpuUsage = static_cast<double>(busyDelta) / totalDelta * 100;
+	if (idleDelta > totalDelta)
+	{
+		return;
+	}
 
-	previousTimes = currentTimes;
+	const std::uint64_t busyDelta = totalDelta - idleDelta;
+
+	cpuUsage = static_cast<double>(busyDelta) / totalDelta * 100;
 }
 
 double CpuMonitor::GetCpuUsage()

@@ -133,5 +133,27 @@ void ProcessManager::SortProcesses(std::vector<ProcessInfo>& processes, SortBy s
 		}
 		break;
 	}
+	case SortBy::CPU:
+		switch (order)
+		{
+		case SortOrder::Ascending:
+		{
+			std::sort(processes.begin(), processes.end(), [](const ProcessInfo& a, const ProcessInfo& b)
+				{
+					return a.cpuUsage < b.cpuUsage;
+				}
+			);
+			break;
+		}
+		case SortOrder::Descending:
+		{
+			std::sort(processes.begin(), processes.end(), [](const ProcessInfo& a, const ProcessInfo& b)
+				{
+					return a.cpuUsage > b.cpuUsage;
+				}
+			);
+			break;
+		}
+		}
 	}
 }

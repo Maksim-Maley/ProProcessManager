@@ -16,7 +16,8 @@ enum class SortBy
 	PID,
 	ThreadCount,
 	Name,
-	Memory
+	Memory,
+	CPU
 };
 
 class ProcessManager

@@ -27,6 +27,7 @@ private:
 	CpuTimes currentTimes;
 	bool hasPreviousMeasurement = false;
 	double cpuUsage = 0.0;
+	std::uint64_t systemTotalDelta = 0;
 	std::unordered_map<DWORD, ProcessTimes> previousProcessTimes;
 public:
 	bool GetSystemCpuTimes(CpuTimes& times);

@@ -30,6 +30,8 @@ bool CpuMonitor::GetSystemCpuTimes(CpuTimes& times)
 
 void CpuMonitor::Update()
 {
+	systemTotalDelta = 0;
+
 	if (!GetSystemCpuTimes(currentTimes))
 	{
 		DWORD errorCode = GetLastError();
@@ -59,6 +61,7 @@ void CpuMonitor::Update()
 	}
 
 	const std::uint64_t totalDelta = kernelDelta + userDelta;
+	systemTotalDelta = totalDelta;
 
 	if (totalDelta == 0)
 	{
@@ -85,6 +88,8 @@ bool CpuMonitor::GetProcessCpuTimes(std::vector<ProcessInfo>& processes)
 	bool allProcessesUpdated = true;
 	for (ProcessInfo& process : processes)
 	{
+		process.cpuInfoAvailable = false;
+
 		FILETIME CreationTime{}, ExitTime{}, KernelTime{}, UserTime{};
 
 		HANDLE processHandle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process.pid);
@@ -114,14 +119,66 @@ bool CpuMonitor::GetProcessCpuTimes(std::vector<ProcessInfo>& processes)
 
 		CloseHandle(processHandle);
 
-		previousProcessTimes.emplace(
-			process.pid,
-			ProcessTimes{
-				process.creationTime,
-				process.kernelTime,
-				process.userTime
+		auto it = previousProcessTimes.find(process.pid);
+		if (it == previousProcessTimes.end())
+		{
+			previousProcessTimes.emplace(
+				process.pid,
+				ProcessTimes{
+					process.creationTime,
+					process.kernelTime,
+					process.userTime
+				}
+			);
+
+			process.cpuInfoAvailable = false;
+		}
+		else
+		{
+			std::uint64_t previousKernel = it->second.Kernel;
+			std::uint64_t previousUser = it->second.User;
+			std::uint64_t previousCreation = it->second.Creation;
+
+			if (process.creationTime != previousCreation)
+			{
+				process.cpuInfoAvailable = false;
+
+				it->second.Creation = process.creationTime;
+				it->second.Kernel = process.kernelTime;
+				it->second.User = process.userTime;
 			}
-		);
+			else
+			{
+				if (process.kernelTime >= previousKernel &&
+					process.userTime >= previousUser)
+				{
+					std::uint64_t kernelDelta = process.kernelTime - previousKernel;
+					std::uint64_t userDelta = process.userTime - previousUser;
+
+					const std::uint64_t processDelta = kernelDelta + userDelta;
+
+					it->second.Kernel = process.kernelTime;
+					it->second.User = process.userTime;
+					it->second.Creation = process.creationTime;
+
+					if (systemTotalDelta != 0)
+					{
+						process.cpuUsage = static_cast<double>(processDelta) / systemTotalDelta * 100.0;
+
+						process.cpuInfoAvailable = true;
+					}
+					
+				}
+				else
+				{
+					process.cpuInfoAvailable = false;
+
+					it->second.Creation = process.creationTime;
+					it->second.Kernel = process.kernelTime;
+					it->second.User = process.userTime;
+				}
+			}
+		}
 	}
 	return allProcessesUpdated;
 }

@@ -11,6 +11,16 @@ int main()
 
     std::vector<ProcessInfo> processes = enumerator.GetProcess();
 
+    CpuMonitor cpuMonitor;
+
+    cpuMonitor.Update();
+    cpuMonitor.GetProcessCpuTimes(processes);
+
+    Sleep(1000);
+
+    cpuMonitor.Update();
+    cpuMonitor.GetProcessCpuTimes(processes);
+
     ProcessManager manager;
     std::wstring name;
 
@@ -79,7 +89,7 @@ int main()
                 << std::setw(6) << processes[i].parentPid << " | "
                 << std::setw(7) << processes[i].threadCount << " | "
                 << std::setw(7) << processes[i].workingSetSize /1024 << " KiB" << " | "
-                << std::setw(7) << processes[i].cpuUsage << " | "
+                << std::setw(7) << std::fixed << std::setprecision(2) << processes[i].cpuUsage << L"%" << " | "
                 << '\n';
         }
         std::wcout << '\n';
@@ -105,13 +115,7 @@ int main()
     }
     std::wcout << '\n';
 
-    CpuMonitor cpuMonitor;
-
-    cpuMonitor.Update();
-
-    Sleep(1000);
-
-    cpuMonitor.Update();
+    
     double usage = cpuMonitor.GetCpuUsage();
 
     std::wcout << L"CPU Usage: " << usage << L"%" << '\n';

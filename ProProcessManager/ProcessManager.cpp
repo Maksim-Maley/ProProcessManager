@@ -140,6 +140,11 @@ void ProcessManager::SortProcesses(std::vector<ProcessInfo>& processes, SortBy s
 		{
 			std::sort(processes.begin(), processes.end(), [](const ProcessInfo& a, const ProcessInfo& b)
 				{
+					if (a.cpuInfoAvailable != b.cpuInfoAvailable)
+					{
+						return a.cpuInfoAvailable;
+					}
+
 					return a.cpuUsage < b.cpuUsage;
 				}
 			);
@@ -149,6 +154,11 @@ void ProcessManager::SortProcesses(std::vector<ProcessInfo>& processes, SortBy s
 		{
 			std::sort(processes.begin(), processes.end(), [](const ProcessInfo& a, const ProcessInfo& b)
 				{
+					if (a.cpuInfoAvailable != b.cpuInfoAvailable)
+					{
+						return a.cpuInfoAvailable;
+					}
+
 					return a.cpuUsage > b.cpuUsage;
 				}
 			);

@@ -61,7 +61,6 @@ void CpuMonitor::Update()
 	}
 
 	const std::uint64_t totalDelta = kernelDelta + userDelta;
-	systemTotalDelta = totalDelta;
 
 	if (totalDelta == 0)
 	{
@@ -72,6 +71,8 @@ void CpuMonitor::Update()
 	{
 		return;
 	}
+
+	systemTotalDelta = totalDelta;
 
 	const std::uint64_t busyDelta = totalDelta - idleDelta;
 

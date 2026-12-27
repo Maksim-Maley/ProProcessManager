@@ -88,9 +88,16 @@ int main()
                 << std::setw(40) << processes[i].name << " | "
                 << std::setw(6) << processes[i].parentPid << " | "
                 << std::setw(7) << processes[i].threadCount << " | "
-                << std::setw(7) << processes[i].workingSetSize /1024 << " KiB" << " | "
-                << std::setw(7) << std::fixed << std::setprecision(2) << processes[i].cpuUsage << L"%" << " | "
-                << '\n';
+                << std::setw(7) << processes[i].workingSetSize / 1024 << " KiB" << " | ";
+            if (processes[i].cpuInfoAvailable == true)
+            {
+                std::wcout << std::left << std::setw(7) << std::fixed << std::setprecision(2) << processes[i].cpuUsage << "%";
+            }
+            else
+            {
+                std::wcout << std::setw(8) << "N/A";
+            }
+            std::wcout << " | " << '\n';
         }
         std::wcout << '\n';
     }
@@ -129,6 +136,7 @@ int main()
     std::wcout << "[2] Sort by Thread Count\n";
     std::wcout << "[3] Sort by Process Name\n";
     std::wcout << "[4] Sort by Memory\n";
+    std::wcout << "[5] Sort by CPU\n";
 
     std::wcout << "\nYour choice: ";
     std::wcin >> sortChoice;
@@ -155,6 +163,11 @@ int main()
     case 4:
     {
         sortBy = SortBy::Memory;
+        break;
+    }
+    case 5:
+    {
+        sortBy = SortBy::CPU;
         break;
     }
     default:
@@ -209,8 +222,17 @@ int main()
             << std::setw(40) << processes[i].name << " | "
             << std::setw(6) << processes[i].parentPid << " | "
             << std::setw(7) << processes[i].threadCount << " | "
-            << std::setw(7) << processes[i].workingSetSize / 1024 << " KiB" << " | "
-            << '\n';
+            << std::setw(7) << processes[i].workingSetSize / 1024 << " KiB" << " | ";
+        if (processes[i].cpuInfoAvailable == true)
+        {
+            std::wcout << std::left << std::setw(7) << std::fixed << std::setprecision(2) << processes[i].cpuUsage << "%" ;
+        }
+        else
+        {
+            std::wcout << std::setw(7) << "N/A";
+        }
+        std::wcout << " | " << '\n';
+       
     }std::wcout << '\n';
 
     DWORD pid;

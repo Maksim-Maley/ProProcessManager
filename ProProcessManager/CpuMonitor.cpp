@@ -12,7 +12,7 @@ std::uint64_t CpuMonitor::FileTimeToUInt64(const FILETIME& ft)
 
 bool CpuMonitor::GetSystemCpuTimes(CpuTimes& times)
 {
-	FILETIME idleTime, kernelTime, userTime;
+	FILETIME idleTime{}, kernelTime{}, userTime{};
 
 	BOOL result = GetSystemTimes(&idleTime, &kernelTime, &userTime);
 
@@ -33,7 +33,7 @@ void CpuMonitor::Update()
 	if (!GetSystemCpuTimes(currentTimes))
 	{
 		DWORD errorCode = GetLastError();
-		return;
+		return; // Добавить вывод ошибки
 	}
 
 	if (hasPreviousMeasurement == false)
@@ -78,4 +78,50 @@ void CpuMonitor::Update()
 double CpuMonitor::GetCpuUsage()
 {
 	return cpuUsage;
+}
+
+bool CpuMonitor::GetProcessCpuTimes(std::vector<ProcessInfo>& processes)
+{
+	bool allProcessesUpdated = true;
+	for (ProcessInfo& process : processes)
+	{
+		FILETIME CreationTime{}, ExitTime{}, KernelTime{}, UserTime{};
+
+		HANDLE processHandle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process.pid);
+
+		if (processHandle == nullptr)
+		{
+			DWORD errorCode = GetLastError();
+			allProcessesUpdated = false;
+			process.cpuInfoAvailable = false;
+			continue;
+		}
+
+		BOOL result = GetProcessTimes(processHandle, &CreationTime, &ExitTime, &KernelTime, &UserTime);
+
+		if (!result)
+		{
+			DWORD errorCode = GetLastError();
+			CloseHandle(processHandle);
+			allProcessesUpdated = false;
+			process.cpuInfoAvailable = false;
+			continue;
+		}
+		
+		process.creationTime = FileTimeToUInt64(CreationTime);
+		process.kernelTime = FileTimeToUInt64(KernelTime);
+		process.userTime = FileTimeToUInt64(UserTime);
+
+		CloseHandle(processHandle);
+
+		previousProcessTimes.emplace(
+			process.pid,
+			ProcessTimes{
+				process.creationTime,
+				process.kernelTime,
+				process.userTime
+			}
+		);
+	}
+	return allProcessesUpdated;
 }
